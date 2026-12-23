@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | Smart Bonafide System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold text-primary mb-1">Student Dashboard</h3>
+    <p class="text-muted mb-0">
+      Register No: <strong>{{ profile.register_number if profile else 'N/A' }}</strong> |
+      Department: <strong>{{ profile.department if profile else session.get('department') }}</strong>
+    </p>
+  </div>
+  <a href="{{ url_for('student.apply') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>New Bonafide Application
+  </a>
+</div>
+
+<!-- Status Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-3">
+      <div class="small text-muted">Total Applications</div>
+      <div class="fs-3 fw-bold text-primary">{{ stats.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-3">
+      <div class="small text-muted">Pending Approval</div>
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending_incharge + stats.pending_admin }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-3">
+      <div class="small text-muted">Issued Certificates</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.issued }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card p-3">
+      <div class="small text-muted">Rejected</div>
+      <div class="fs-3 fw-bold text-danger">{{ stats.rejected }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Submitted Applications Table -->
+<div class="card card-clean">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-list-check me-2"></i>My Applications</h5>
+  </div>
+  <div class="card-body p-0">
+    {% if requests_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#ID</th>
+            <th>Purpose</th>
+            <th>Academic Year</th>
+            <th>Submitted On</th>
+            <th>Status</th>
+            <th>Remarks / Certificate</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in requests_list %}
+          <tr>
+            <td class="fw-semibold">#{{ req.id }}</td>
+            <td>
+              <div class="fw-semibold">{{ req.purpose }}</div>
+              <div class="small text-muted text-truncate" style="max-width: 240px;">{{ req.letter_details }}</div>
+            </td>
+            <td>{{ req.academic_year }}</td>
+            <td class="small text-muted">{{ req.created_at.strftime('%d %b %Y') if req.created_at else '' }}</td>
+            <td>
+              {% if req.status == 'Pending Incharge' %}
+                <span class="badge bg-warning text-dark">Pending Incharge</span>
+              {% elif req.status == 'Pending Admin' %}
+                <span class="badge bg-info text-dark">Pending Admin</span>
+              {% elif req.status == 'Issued' %}
+                <span class="badge bg-success">Issued</span>
+              {% elif req.status == 'Rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if req.status == 'Issued' and req.certificate_number %}
+                <span class="small text-success fw-semibold">
+                  <i class="bi bi-patch-check-fill me-1"></i>{{ req.certificate_number }}
+                </span>
+              {% elif req.status == 'Rejected' and req.rejection_remarks %}
+                <div class="small text-danger">
+                  <strong>Rejected by {{ req.rejected_by_role|title }}:</strong> {{ req.rejection_remarks }}
+                </div>
+              {% elif req.incharge_remarks %}
+                <span class="small text-muted">{{ req.incharge_remarks }}</span>
+              {% else %}
+                <span class="small text-muted">Awaiting review</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if req.status == 'Issued' and req.certificate_id %}
+                <a href="{{ url_for('student.view_certificate', cert_id=req.certificate_id) }}" class="btn btn-sm btn-success">
+                  <i class="bi bi-printer me-1"></i>View / Print
+                </a>
+              {% elif req.status == 'Rejected' %}
+                <a href="{{ url_for('student.apply') }}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-arrow-repeat me-1"></i>Re-apply
+                </a>
+              {% else %}
+                <span class="small text-muted">In Progress</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-5 text-center text-muted">
+      <i class="bi bi-file-earmark-text fs-1 text-primary opacity-50"></i>
+      <p class="mt-2 mb-3">You have not submitted any Bonafide Certificate applications yet.</p>
+      <a href="{{ url_for('student.apply') }}" class="btn btn-primary btn-sm">Apply Now</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

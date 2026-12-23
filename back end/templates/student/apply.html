@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Apply for Bonafide Certificate | Smart Bonafide System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-primary mb-1">Apply for Bonafide Certificate</h3>
+    <p class="text-muted mb-0">Fill in accurate details. Our system automatically checks for errors and duplicate certificates.</p>
+  </div>
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card card-clean">
+      <div class="card-body p-4">
+        <div id="clientValidationErrors" class="alert alert-danger d-none" role="alert"></div>
+        <div id="duplicateWarningAlert" class="alert alert-warning {% if not duplicate_info or not duplicate_info.blocked %}d-none{% endif %}" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <span id="duplicateWarningText">{{ duplicate_info.message if duplicate_info else '' }}</span>
+        </div>
+
+        <form id="bonafideApplyForm" method="POST" action="{{ url_for('student.apply') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="student_name" class="form-label fw-semibold">Student Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="student_name" name="student_name"
+                     value="{{ form_values.student_name }}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="register_number" class="form-label fw-semibold">Register Number <span class="text-danger">*</span></label>
+              <input type="text" class="form-control text-uppercase" id="register_number" name="register_number"
+                     value="{{ form_values.register_number }}" placeholder="e.g., 22CS101" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="department" class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+              <select class="form-select" id="department" name="department" required>
+                <option value="">-- Select Department --</option>
+                {% for dept in departments %}
+                  <option value="{{ dept }}" {% if form_values.department == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="academic_year" class="form-label fw-semibold">Academic Year <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="academic_year" name="academic_year"
+                     value="{{ form_values.academic_year }}" placeholder="YYYY-YYYY (e.g., 2025-2026)" required>
+            </div>
+
+            <div class="col-12">
+              <label for="purpose" class="form-label fw-semibold">Certificate Purpose <span class="text-danger">*</span></label>
+              <select class="form-select" id="purpose" name="purpose" required>
+                <option value="">-- Select Purpose --</option>
+                {% for p in purposes %}
+                  <option value="{{ p }}" {% if form_values.purpose == p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 d-none" id="customPurposeGroup">
+              <label for="custom_purpose" class="form-label fw-semibold">Specify Other Purpose <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="custom_purpose" name="custom_purpose"
+                     value="{{ form_values.custom_purpose }}" placeholder="Enter specific purpose">
+            </div>
+
+            <div class="col-12">
+              <label for="letter_details" class="form-label fw-semibold">Required Letter Details <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="letter_details" name="letter_details" rows="4"
+                        placeholder="Provide clear details (e.g., State Bank of India Education Loan Branch, Scholarship Scheme Name, etc.)" required>{{ form_values.letter_details }}</textarea>
+              <div class="form-text">Minimum 15 characters. Explain who the certificate is addressed to or why it is required.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" id="submitApplicationBtn" class="btn btn-primary px-4">
+              <i class="bi bi-send-check me-1"></i>Submit Application
+            </button>
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-light border">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-clean bg-white">
+      <div class="card-body p-4">
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-shield-check me-2"></i>Intelligent Error Detection</h6>
+        <ul class="small text-muted d-grid gap-2 ps-3 mb-0">
+          <li>Checks that all required fields are complete.</li>
+          <li>Validates Register Number format (6–20 alphanumeric characters).</li>
+          <li>Verifies Academic Year format (<code>YYYY-YYYY</code>).</li>
+          <li>Matches your Register Number &amp; Department against your student profile.</li>
+          <li>Prevents duplicate certificates for the same purpose and academic year.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

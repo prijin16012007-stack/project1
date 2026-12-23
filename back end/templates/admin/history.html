@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Application History | Smart Bonafide System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-primary mb-1">Complete Application History</h3>
+  <p class="text-muted mb-0">Full audit trail of all student Bonafide applications and their review outcomes.</p>
+</div>
+
+<div class="card card-clean">
+  <div class="card-body p-0">
+    {% if history_rows %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#ID</th>
+            <th>Student</th>
+            <th>Register No</th>
+            <th>Purpose</th>
+            <th>Academic Year</th>
+            <th>Incharge</th>
+            <th>Admin</th>
+            <th>Status</th>
+            <th>Certificate / Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in history_rows %}
+          <tr>
+            <td class="fw-semibold">#{{ row.id }}</td>
+            <td>{{ row.student_name }}</td>
+            <td>{{ row.register_number }}</td>
+            <td>{{ row.purpose }}</td>
+            <td>{{ row.academic_year }}</td>
+            <td class="small">{{ row.incharge_name or '-' }}</td>
+            <td class="small">{{ row.admin_name or '-' }}</td>
+            <td>
+              {% if row.status == 'Issued' %}
+                <span class="badge bg-success">Issued</span>
+              {% elif row.status == 'Rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+              {% elif row.status == 'Pending Admin' %}
+                <span class="badge bg-info text-dark">Pending Admin</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Pending Incharge</span>
+              {% endif %}
+            </td>
+            <td class="small">
+              {% if row.certificate_number %}
+                <a href="{{ url_for('admin.view_certificate', cert_id=row.certificate_id) }}" class="fw-semibold text-success">
+                  {{ row.certificate_number }}
+                </a>
+              {% elif row.rejection_remarks %}
+                <span class="text-danger">{{ row.rejection_remarks }}</span>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-5 text-center text-muted">No application history available yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

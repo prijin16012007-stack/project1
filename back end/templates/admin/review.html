@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin Verify #{{ app_req.id }} | Smart Bonafide System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-primary mb-1">Admin Verification — Application #{{ app_req.id }}</h3>
+    <p class="text-muted mb-0">Verify details, check for duplicate certificates, and approve or reject.</p>
+  </div>
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+  </a>
+</div>
+
+{% if existing_cert %}
+<div class="alert alert-danger shadow-sm" role="alert">
+  <h6 class="alert-heading fw-bold"><i class="bi bi-exclamation-octagon-fill me-2"></i>Duplicate Certificate Detected!</h6>
+  <p class="mb-1">Certificate already issued for this purpose and academic year.</p>
+  <small>
+    Existing Certificate Number: <strong>{{ existing_cert.certificate_number }}</strong>
+    (Issued on {{ existing_cert.issue_date }}) —
+    <a href="{{ url_for('admin.view_certificate', cert_id=existing_cert.id) }}" class="alert-link">View Existing Certificate</a>
+  </small>
+</div>
+{% else %}
+<div class="alert alert-success shadow-sm" role="alert">
+  <i class="bi bi-check-circle-fill me-2"></i>
+  <strong>Duplicate Check Passed:</strong> No prior issued certificate exists for
+  <code>{{ app_req.register_number }}</code> — <strong>{{ app_req.purpose }}</strong> ({{ app_req.academic_year }}).
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold text-primary">Application Details</h5>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Student Name</dt>
+          <dd class="col-sm-8 fw-semibold">{{ app_req.student_name }}</dd>
+
+          <dt class="col-sm-4 text-muted">Register Number</dt>
+          <dd class="col-sm-8"><span class="badge bg-light text-dark border">{{ app_req.register_number }}</span></dd>
+
+          <dt class="col-sm-4 text-muted">Department</dt>
+          <dd class="col-sm-8">{{ app_req.department }}</dd>
+
+          <dt class="col-sm-4 text-muted">Academic Year</dt>
+          <dd class="col-sm-8">{{ app_req.academic_year }}</dd>
+
+          <dt class="col-sm-4 text-muted">Purpose</dt>
+          <dd class="col-sm-8 fw-semibold">{{ app_req.purpose }}</dd>
+
+          <dt class="col-sm-4 text-muted">Letter Details</dt>
+          <dd class="col-sm-8">{{ app_req.letter_details }}</dd>
+
+          <dt class="col-sm-4 text-muted">Incharge Approval</dt>
+          <dd class="col-sm-8">{{ app_req.incharge_name or 'N/A' }} — {{ app_req.incharge_remarks or '' }}</dd>
+
+          <dt class="col-sm-4 text-muted">Current Status</dt>
+          <dd class="col-sm-8"><span class="badge bg-primary">{{ app_req.status }}</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-clean">
+      <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold text-primary">Admin Action</h5>
+      </div>
+      <div class="card-body">
+        {% if app_req.status == 'Pending Admin' %}
+        <form method="POST" action="{{ url_for('admin.review', req_id=app_req.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="remarks" class="form-label fw-semibold">Admin Remarks (Required if Rejecting)</label>
+            <textarea class="form-control" id="remarks" name="remarks" rows="3"
+                      placeholder="Enter approval note or rejection reason..."></textarea>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" name="action" value="approve" class="btn btn-success" {% if existing_cert %}disabled{% endif %}>
+              <i class="bi bi-patch-check me-1"></i>Approve &amp; Issue Certificate
+            </button>
+            <button type="submit" name="action" value="reject" class="btn btn-danger">
+              <i class="bi bi-x-circle me-1"></i>Reject Application
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <div class="alert alert-info mb-0">
+          This application cannot be modified (Current Status: <strong>{{ app_req.status }}</strong>).
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

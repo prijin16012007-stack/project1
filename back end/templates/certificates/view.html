@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Bonafide Certificate {{ cert.certificate_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 no-print">
+  <div>
+    <h4 class="fw-bold text-primary mb-0">Bonafide Certificate Preview</h4>
+    <small class="text-muted">Use the Print button and select "Save as PDF" in your browser print dialog to download a PDF copy.</small>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" onclick="window.print()" class="btn btn-primary">
+      <i class="bi bi-printer me-1"></i>Print / Save as PDF
+    </button>
+    <a href="{{ back_url }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back
+    </a>
+  </div>
+</div>
+
+<div class="certificate-paper">
+  <div class="certificate-watermark">BONAFIDE CERTIFICATE</div>
+
+  <!-- College Header with Logo Placeholder -->
+  <div class="d-flex align-items-center justify-content-between border-bottom border-primary pb-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <!-- College Logo Placeholder SVG -->
+      <div class="border border-primary rounded-circle d-flex align-items-center justify-content-center bg-light" style="width: 78px; height: 78px;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="fw-bold text-primary mb-0">{{ config.COLLEGE_NAME }}</h3>
+        <div class="small text-muted">{{ config.COLLEGE_TAGLINE }}</div>
+        <div class="small text-muted">{{ config.COLLEGE_ADDRESS }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Metadata -->
+  <div class="d-flex justify-content-between small fw-semibold mb-4">
+    <div>Certificate No: <span class="text-primary">{{ cert.certificate_number }}</span></div>
+    <div>Date of Issue: <span class="text-primary">{{ cert.issue_date.strftime('%d %B %Y') if cert.issue_date else '' }}</span></div>
+  </div>
+
+  <!-- Certificate Title -->
+  <div class="text-center my-4">
+    <h2 class="fw-bold text-uppercase text-decoration-underline text-primary" style="letter-spacing: 2px;">
+      Bonafide Certificate
+    </h2>
+  </div>
+
+  <!-- Certificate Body -->
+  <p class="certificate-body-text my-4">
+    This is to certify that <strong>{{ cert.student_name }}</strong>, bearing Register Number
+    <strong>{{ cert.register_number }}</strong>, is a bonafide student of this institution
+    studying in the Department of <strong>{{ cert.department }}</strong> during the Academic Year
+    <strong>{{ cert.academic_year }}</strong>.
+  </p>
+
+  <p class="certificate-body-text mb-5">
+    This certificate is issued upon the student's request for the purpose of
+    <strong>{{ cert.purpose }}</strong>.
+  </p>
+
+  <!-- Signatures -->
+  <div class="row mt-5 pt-4">
+    <div class="col-6">
+      <div class="small text-muted mb-4">College Seal</div>
+      <div class="border border-dashed rounded-circle d-flex align-items-center justify-content-center text-muted small" style="width: 90px; height: 90px;">
+        Official Seal
+      </div>
+    </div>
+    <div class="col-6 text-end d-flex flex-column justify-content-end align-items-end">
+      <div class="border-top border-dark pt-2 px-4 text-center" style="min-width: 240px;">
+        <div class="fw-bold">{{ config.PRINCIPAL_TITLE }}</div>
+        <div class="small text-muted">{{ config.COLLEGE_NAME }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
